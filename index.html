@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0b07"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>body{margin:0}[hidden]{display:none!important}:root{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}</style><title>SeraZen</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0d0b07"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>body{margin:0}[hidden]{display:none!important}:root{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}</style><title>SeraZen</title>
 <meta name="claude:search" content="SeraZen is a savings goal tracker in Russian, a digital piggy bank. Create goals with a picture, add money, and see progress, statistics and history. Black and gold phone app look.">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
@@ -188,6 +188,13 @@ header .ava[class*=fr]:not(.fr0){box-shadow:none}
 .timer{display:flex;align-items:center;gap:12px;border-color:#c99a2e}.timer .cd{display:block;font-size:24px;color:var(--acc2);font-variant-numeric:tabular-nums}.welcome .timer{align-self:stretch;text-align:left}
 
 .policy{display:flex;flex-direction:column;gap:10px}.policy ul{margin:8px 0 0;padding-left:18px;line-height:1.5}.policy li+li{margin-top:4px}
+
+/* app-like: no zoom, no text selection */
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.pass,.pass *{-webkit-user-select:all;user-select:all}
 </style></head><body>
 <div id="wall" aria-hidden="true"></div>
 <div id="app">
@@ -1056,5 +1063,9 @@ const settle=()=>setTimeout(()=>{if(document.activeElement?.matches("input,texta
 document.addEventListener("focusout",settle);
 /* the panel locks again after a minute in the background */
 let left0=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)left0=Date.now();else if(admin==="panel"&&Date.now()-left0>60000){admin="login";aThread="";threads=[];loadGate();render()}});
+/* app-like: no long-press menu, no pinch zoom */
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,.pass"))e.preventDefault()});
+document.addEventListener("selectstart",e=>{if(!e.target.closest?.("input,textarea,.pass"))e.preventDefault()});
+for(const n of ["gesturestart","dragstart"])document.addEventListener(n,e=>e.preventDefault());
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
