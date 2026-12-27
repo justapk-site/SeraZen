@@ -211,7 +211,7 @@ function gild(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
 function showError(msg){let e=document.getElementById("err");if(!e){e=document.createElement("button");e.id="err";e.onclick=()=>e.remove();document.body.append(e)}e.textContent="Ошибка, сделай скриншот: "+String(msg).slice(0,200)+" (нажми, чтобы закрыть)"}
 window.addEventListener("error",e=>{if(e.message&&!/ResizeObserver/.test(e.message))showError(e.message+" · "+e.lineno)});
 window.addEventListener("unhandledrejection",e=>showError(e.reason?.message||e.reason?.code||e.reason));
-const DAY=864e5,MAINKEY="serazen2",FIRE={url:"",key:""},$=s=>document.querySelector(s);
+const DAY=864e5,MAINKEY="serazen2",FIRE={url:"https://serazen-1771a-default-rtdb.europe-west1.firebasedatabase.app",key:"AIzaSyDqQ9GPQlxP6v3XVmO3K-G6oKYFozTFFs8"},CONTACT="canhalisergei@gmail.com",$=s=>document.querySelector(s);
 const NAMES=['Смартфон', 'Телефон', 'Ноутбук', 'Моноблок', 'Системный блок', 'Планшет', 'Смарт-часы', 'AirPods', 'Наушники', 'VR-шлем', 'Геймпад', 'Портативная консоль', 'Джойстик', 'Мышка', 'Клавиатура', 'Принтер', 'Сканер', 'Веб-камера', 'Микрофон', 'Колонки', 'Студийный микрофон', 'Проектор', 'Монитор', 'Изогнутый монитор', 'Широкий монитор', 'Роутер', 'Wi-Fi', 'Bluetooth', 'Флешка', 'Внешний диск', 'Жёсткий диск', 'Карта памяти', 'Оперативная память', 'Процессор', 'Видеокарта', 'Кулер', 'Блок питания', 'Аккумулятор', 'Зарядка', 'Беспроводная зарядка', 'Кабель USB', 'Кабель Type-C', 'Аудиокабель', 'Проводные наушники', 'Беспроводные наушники', 'Фитнес-браслет', 'Дрон', 'Фотоаппарат', 'Экшн-камера', 'Компактная камера', 'Зеркалка', 'Объектив', 'Штатив', 'Стабилизатор', 'Держатель телефона', 'Кольцевая лампа', 'Софтбокс', 'Умная лампочка', 'Настольная лампа', 'Умная розетка', 'Микроволновка', 'Духовка', 'Холодильник', 'Стиральная машина', 'Сушильная машина', 'Посудомойка', 'Кондиционер', 'Вентилятор', 'Обогреватель', 'Увлажнитель', 'Чайник', 'Кофемашина', 'Тостер', 'Блендер', 'Соковыжималка', 'Мультиварка', 'Аэрогриль', 'Робот-пылесос', 'Пылесос', 'Робот-уборщик', 'Утюг', 'Фен', 'Электробритва', 'Зубная щётка', 'Весы', 'Выпрямитель', 'Стайлер', 'Дрель', 'Лобзик', 'Швейная машинка', 'Швейная машина', 'Телевизор', 'ТВ-приставка', 'Пульт', 'Умный дом', 'Саундбар', 'Умный экран', 'Графический планшет', 'Электронная книга', 'Камера наблюдения'],CATS=['Гаджеты', 'Игры и ПК', 'Экраны и сеть', 'Железо', 'Аксессуары', 'Фото и свет', 'Бытовая техника', 'Кухня и уборка', 'Уход и дом', 'ТВ и умный дом'];
 const isIcon=v=>/^\*\d\d?$/.test(v);
 const icon=(v,cls)=>{const n=+v.slice(1);return`<span class="ic ${cls}" role="img" aria-label="${NAMES[n]}" style="background-position:${n%10*100/9}% ${Math.floor(n/10)*100/9}%"></span>`};
@@ -336,11 +336,11 @@ async function claudeNet(){const[db,user]=await Promise.all([window.claude?.use(
   sendU:u=>db.doc("threads/"+id).set(u),getMine:()=>get("replies/"+id),getCfg:()=>get("config/app"),setCfg:c=>db.doc("config/app").set(c),
   list:async()=>{const[u,a]=await Promise.all([db.collection("threads").get(),db.collection("replies").get()]),ans=Object.fromEntries(a.docs.map(d=>[d.id,clone(d.data())]));return u.docs.map(d=>({id:d.id,u:clone(d.data()),a:ans[d.id]}))},
   setA:(tid,v)=>db.doc("replies/"+tid).set(v),del:async tid=>{await db.doc("threads/"+tid).delete();await db.doc("replies/"+tid).delete()}}}
-function fireNet(){const id=chatId();if(!FIRE.url||!id)return null;
+function fireNet(){let id=chatId();if(!FIRE.url||!id)return null;
  const call=async(path,method="GET",body,auth)=>{const r=await fetch(FIRE.url+"/"+path+".json"+(auth?"?auth="+fireToken:""),{method,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
  return{kind:"fire",sendU:u=>call("chats/"+id+"/u","PUT",u),getMine:()=>call("chats/"+id+"/a"),getCfg:()=>call("config"),setCfg:c=>call("config","PUT",c,true),
   list:async()=>Object.entries(await call("chats","GET",undefined,true)||{}).map(([tid,v])=>({id:tid,u:v.u,a:v.a})),
-  setA:(tid,v)=>call("chats/"+tid+"/a","PUT",v,true),del:tid=>call("chats/"+tid,"DELETE",undefined,true),
+  setA:(tid,v)=>call("chats/"+tid+"/a","PUT",v,true),erase:async()=>{await call("chats/"+id,"DELETE");try{localStorage.removeItem("serazen_cid")}catch{}id=chatId()},del:tid=>call("chats/"+tid,"DELETE",undefined,true),
   login:async(email,password)=>{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FIRE.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});if(!r.ok)throw 0;fireToken=(await r.json()).idToken}}}
 const cleanList=m=>(Array.isArray(m)?m:Object.values(m||{})).filter(x=>x&&typeof x.text==="string").map(x=>({who:["me","bot","op"].includes(x.who)?x.who:"me",text:x.text.slice(0,1500),t:+x.t||0})).slice(-60);
 const cleanA=a=>({msgs:cleanList(a?.msgs).map(m=>({...m,who:"op"})),status:["new","work","done"].includes(a?.status)?a.status:"new",seen:+a?.seen||0});
@@ -831,18 +831,22 @@ function showEta(){const g=S.goals.find(x=>x.id===open),n=num("psum");if(g&&$("#
 document.addEventListener("input",e=>{if(e.target.id==="psum")showEta()});
 function go(){planEvery=0;$("#win").hidden=true;sheet="";dtab="hist";open=null;form=null;quick=false;armed=""}
 function keepForm(){form.name=val("name");form.target=num("target")||"";form.date=val("date")}
-function policyText(){const cloud=!!col,sent=!!net;
+function policyText(){const cloud=!!col,sent=!!net,fire=net?.kind==="fire";
  const part=(t,list)=>`<div class="card"><b>${t}</b><ul>${list.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
- return`<div class="mute">Обновлена 27 декабря 2026 года. SeraZen считает твои накопления. Настоящие деньги он не хранит и не переводит, карты и банковские данные не спрашивает.</div>`
- +part("Что сохраняется",["имя и фото, если ты его добавишь","пароль только в виде зашифрованного отпечатка (хэша)","цели, суммы, записи о пополнениях и твои картинки целей","настройки","переписка в поддержке"])
- +part("Где это лежит",[cloud?"Профиль и цели хранятся в твоём аккаунте Claude и копией на этом устройстве. Разработчик SeraZen их не видит.":"Профиль и цели хранятся только на этом устройстве, в памяти браузера. Разработчик SeraZen их не получает.",cloud?"":"Если очистить данные браузера, всё пропадёт."])
- +part("Поддержка",sent?["Разработчик видит твоё имя и переписку: твои сообщения и ответы бота.","Фото, цели и пароль вместе с перепиской не отправляются.","Не пиши в чат пароли и номера карт."]:["В этой версии переписка остаётся на твоём устройстве и разработчику не отправляется."])
- +part("Чего мы не делаем",["не показываем рекламу","не ставим счётчики слежки","не продаём и не передаём твои данные"])
- +part("Другие сервисы",["Шрифт загружается с Google Fonts, поэтому Google получает технические данные запроса, например IP-адрес.",cloud?"Приложение работает внутри Claude, там действуют и правила Anthropic.":"Сайт размещён на GitHub Pages, GitHub тоже видит технические данные запроса."])
- +part("Как удалить данные",["Профиль → шестерёнка → «Удалить профиль». Стираются профиль, цели и переписка на этом устройстве"+(cloud?" и в аккаунте.":"."),sent?"Твоя переписка у разработчика заменяется пометкой «Профиль удалён». Ответы разработчика могут храниться на сервере, пока он их не удалит.":""])
- +part("Вопросы",[sent?"Напиши в «Поддержке» внутри приложения.":"Напиши на странице проекта: github.com/justapk-site/SeraZen"])}
+ const contact=[CONTACT?"Почта разработчика: "+CONTACT:"",sent?"Можно написать в «Поддержке» внутри приложения.":"",CONTACT||sent?"":"Напиши на странице проекта: github.com/justapk-site/SeraZen"];
+ return`<div class="mute">Приложение SeraZen. Политика обновлена 27 декабря 2026 года. SeraZen считает твои накопления. Настоящие деньги он не хранит и не переводит, карты и банковские данные не спрашивает.</div>`
+ +part("Что сохраняется",["имя и фото, если ты его добавишь","пароль только в виде хэша","цели, суммы, записи о пополнениях и картинки целей","настройки","переписка в поддержке"])
+ +part("Где это лежит",[cloud?"Профиль и цели хранятся в твоём аккаунте Claude и копией на этом устройстве. Разработчик SeraZen их не видит.":"Профиль, фото и цели хранятся только на твоём устройстве. На сервер они не отправляются, разработчик их не получает.",cloud?"":"Если удалить приложение или очистить данные браузера, они пропадут."])
+ +part("Поддержка",sent?["Разработчик видит имя из профиля и переписку: твои сообщения и ответы бота.",fire?"Переписка хранится на сервере Google Firebase. Она передаётся по защищённому соединению (HTTPS).":"","Фото, цели и пароль вместе с перепиской не отправляются.","Переписка нужна только чтобы ответить тебе и исправить ошибки. Она хранится, пока ты не удалишь профиль или пока её не удалит разработчик.","Не пиши в чат пароли и номера карт."]:["Переписка остаётся на твоём устройстве и разработчику не отправляется."])
+ +part("Чего мы не делаем",["не показываем рекламу","не ставим счётчики слежки","не продаём твои данные"])
+ +part("Другие сервисы",[fire?"Google Firebase: переписка, новости и таймер. Google получает технические данные подключения, например IP-адрес.":"","Шрифт загружается с Google Fonts, Google получает технические данные запроса.",cloud?"Приложение работает внутри Claude, там действуют и правила Anthropic.":"Файлы приложения размещены на GitHub Pages, GitHub получает технические данные запроса."])
+ +part("Как удалить данные",["В приложении: Профиль → шестерёнка → «Удалить профиль», нажать два раза.",sent?(cloud?"Профиль и цели стираются, переписка заменяется пометкой «Профиль удалён». Ответы разработчика могут храниться, пока он их не удалит.":"Стираются профиль, фото, цели и переписка на устройстве и на сервере. Нужен интернет."):"Стираются профиль, фото, цели и переписка.",cloud?"":"Без приложения: очисти данные сайта justapk-site.github.io в настройках браузера или удали приложение с телефона.",fire?"Если приложения уже нет, а переписку на сервере нужно удалить, напиши разработчику, указав имя из профиля.":""])
+ +part("Дети",["Приложение не рассчитано на детей младше 13 лет."])
+ +part("Изменения",["Если политика изменится, здесь появится новая дата."])
+ +part("Вопросы",contact)}
 function eraseChat(){if(!owner||admin==="test")return;
- if(net&&msgs.length){const now=Date.now(),u={name:"Удалённый профиль",kind:"chat",msgs:[{who:"me",text:"Профиль удалён, переписка стёрта",t:now}],since:now,updated:now};
+ if(net?.erase&&(msgs.length||reply.msgs.length))netChain=netChain.then(()=>net.erase()).catch(()=>toast("Переписку не удалось стереть: нет связи"));
+ else if(net&&!net.erase&&msgs.length){const now=Date.now(),u={name:"Удалённый профиль",kind:"chat",msgs:[{who:"me",text:"Профиль удалён, переписка стёрта",t:now}],since:now,updated:now};
   netChain=netChain.then(()=>net.sendU(u)).catch(()=>toast("Переписку не удалось стереть: нет связи"))}
  try{localStorage.removeItem(ck("chat"));localStorage.removeItem(ck("meta"))}catch{}
  msgs=[];meta={kind:"chat",human:0,read:0};reply={msgs:[],status:"new",seen:0}}
